@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>微博发帖控制台</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23c94a36'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-size='34' font-family='Arial' font-weight='700' fill='white'%3EW%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="rail">
+        <div class="brand">
+          <span class="brand-mark">W</span>
+          <div>
+            <strong>微博发帖控制台</strong>
+            <small>本地多账号批量发送</small>
+          </div>
+        </div>
+        <nav class="nav" aria-label="主导航">
+          <button class="nav-item active" data-tab="post">发帖</button>
+          <button class="nav-item" data-tab="accounts">账号</button>
+          <button class="nav-item" data-tab="groups">分组</button>
+          <button class="nav-item" data-tab="templates">模板</button>
+          <button class="nav-item" data-tab="images">图片</button>
+          <button class="nav-item" data-tab="jobs">任务</button>
+        </nav>
+        <div class="rail-note">
+          <span>普通微博首页发帖</span>
+          <span>不走文章发布入口</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <h1 id="page-title">发帖</h1>
+            <p id="page-subtitle">选择模板和目标账号，向分组内账号批量发送普通微博。</p>
+          </div>
+          <button class="ghost-button" id="refresh-btn" type="button">刷新</button>
+        </header>
+
+        <section class="tab-page active" id="tab-post">
+          <div class="grid two">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>发布内容</h2>
+                <span class="muted" id="char-count">0 字</span>
+              </div>
+              <label class="field">
+                <span>选择模板</span>
+                <select id="post-template">
+                  <option value="">直接输入内容</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>微博正文</span>
+                <textarea id="post-content" rows="9" placeholder="输入普通微博正文，或选择一个模板。支持 {{account}}、{{groups}}、{{date}}、{{time}}、{{datetime}}。"></textarea>
+              </label>
+              <div class="inline-fields">
+                <label class="field">
+                  <span>并发浏览器</span>
+                  <input id="post-concurrency" type="number" min="1" max="6" value="2" />
+                </label>
+                <label class="field">
+                  <span>发送倒计时</span>
+                  <input id="post-countdown" type="number" min="0" max="60" value="5" />
+                </label>
+              </div>
+              <label class="switch-row">
+                <input id="post-auto" type="checkbox" checked />
+                <span>自动点击“发送”</span>
+              </label>
+              <div class="target-block">
+                <div class="section-line">
+                  <h3>配图</h3>
+                  <span class="pill" id="post-image-count">0 张</span>
+                </div>
+                <div class="image-choice-grid" id="post-images"></div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h2>目标账号</h2>
+                <span class="pill" id="target-count">0 个账号</span>
+              </div>
+              <div class="target-block">
+                <h3>按分组</h3>
+                <div class="check-list" id="post-groups"></div>
+              </div>
+              <div class="target-block">
+                <h3>按账号补选</h3>
+                <div class="check-list" id="post-accounts"></div>
+              </div>
+              <button class="primary-button wide" id="start-post-btn" type="button">开始发帖</button>
+            </section>
+          </div>
+        </section>
+
+        <section class="tab-page" id="tab-accounts">
+          <div class="grid two">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>添加账号</h2>
+              </div>
+              <label class="field">
+                <span>账号名称</span>
+                <input id="account-name" placeholder="例如：漫画号 A" />
+              </label>
+              <label class="field">
+                <span>备注</span>
+                <input id="account-note" placeholder="可填写用途或运营人" />
+              </label>
+              <div class="target-block">
+                <h3>所属分组</h3>
+                <div class="check-list" id="account-group-picker"></div>
+              </div>
+              <button class="primary-button" id="add-account-btn" type="button">添加账号</button>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>账号列表</h2>
+                <span class="muted" id="account-total">0 个</span>
+              </div>
+              <div class="item-list" id="account-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="tab-page" id="tab-groups">
+          <div class="grid two">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>创建分组</h2>
+              </div>
+              <label class="field">
+                <span>分组名称</span>
+                <input id="group-name" placeholder="例如：漫画组" />
+              </label>
+              <label class="field">
+                <span>分组颜色</span>
+                <input id="group-color" type="color" value="#1f7a8c" />
+              </label>
+              <button class="primary-button" id="add-group-btn" type="button">创建分组</button>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>分组列表</h2>
+                <span class="muted" id="group-total">0 个</span>
+              </div>
+              <div class="item-list" id="group-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="tab-page" id="tab-templates">
+          <div class="grid two">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>保存模板</h2>
+              </div>
+              <label class="field">
+                <span>模板名称</span>
+                <input id="template-name" placeholder="例如：漫画更新通知" />
+              </label>
+              <label class="field">
+                <span>模板正文</span>
+                <textarea id="template-content" rows="8" placeholder="今天 {{date}}，{{groups}} 的账号 {{account}} 开始发布。"></textarea>
+              </label>
+              <button class="primary-button" id="add-template-btn" type="button">保存模板</button>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>模板库</h2>
+                <span class="muted" id="template-total">0 个</span>
+              </div>
+              <div class="item-list" id="template-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="tab-page" id="tab-images">
+          <div class="grid two">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>上传图片</h2>
+                <span class="muted">单张 ≤ 10MB</span>
+              </div>
+              <label class="field">
+                <span>选择图片</span>
+                <input id="image-files" type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp" />
+              </label>
+              <button class="primary-button" id="upload-images-btn" type="button">上传图片</button>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>图片库</h2>
+                <span class="muted" id="image-total">0 张</span>
+              </div>
+              <div class="image-library" id="image-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="tab-page" id="tab-jobs">
+          <div class="grid two">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>任务队列</h2>
+                <span class="muted" id="job-total">0 个</span>
+              </div>
+              <div class="item-list" id="job-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>任务日志</h2>
+                <span class="pill" id="job-status">未选择</span>
+              </div>
+              <pre class="log-view" id="job-log">选择左侧任务查看日志。</pre>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
